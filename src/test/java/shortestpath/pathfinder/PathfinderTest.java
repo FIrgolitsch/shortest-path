@@ -1067,6 +1067,23 @@ public class PathfinderTest
 	}
 
 	@Test
+	public void ladderConnectsTheLadyOfTheWavesToKaramja()
+	{
+		int mainland = WorldPointUtil.packWorldPoint(2780, 2955, 0);
+		int captainShanks = WorldPointUtil.packWorldPoint(2761, 2959, 1);
+		setupInventory();
+		setupConfig(QuestState.FINISHED, 99, TeleportationItem.NONE);
+		for (int[] route : new int[][]{{mainland, captainShanks}, {captainShanks, mainland}})
+		{
+			AStarPathfinder search = new AStarPathfinder(pathfinderConfig, TestWorldData::routingStatic, null, route[0],
+				Targets.at(Set.of(route[1])), null, 1, shortestpath.pathfinder.sailing.PreparedSailingCapability.NONE);
+			search.run();
+			assertTrue(WorldPointUtil.unpackWorldPoint(route[0]) + " -> " + WorldPointUtil.unpackWorldPoint(route[1]),
+				search.getResult().isReached());
+		}
+	}
+
+	@Test
 	public void testFairyRingsNotUsedWithoutDramenStaff()
 	{
 		config.set("useFairyRings", true);
